@@ -2,7 +2,7 @@
 
 > [!IMPORTANT]
 > **Requirements**
-> - **Client:** Ashita v4 (tested against Ashita 4.16+; also runs on VanaCore through its Ashita add-on support)
+> - **Client:** Ashita v4 (built against 4.16's libraries; also runs on VanaCore through its Ashita add-on support)
 > - **Server:** the **Prestige** mod is required — [redhairss/xi-prestige](https://github.com/redhairss/xi-prestige) 0.9.0 or newer installed and enabled on your server (0.7.0+ works without the job-group cards). This add-on is only a GUI for that mod; it does nothing without it.
 > - **Install:** copy the `PrestigeUI` folder into `Ashita\addons\PrestigeUI`, then `/addon load PrestigeUI`. Keep it loaded in your boot script to keep it between sessions.
 > - **Optional:** none. Mistglass is **not** required.
