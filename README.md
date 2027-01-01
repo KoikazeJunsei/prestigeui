@@ -13,6 +13,7 @@ A compact, non-interactive page for the Prestige server mod, drawn in the glass 
 
 - **Shows itself when you talk to Emeritus**, the Prestige NPC (the add-on watches for his dialogue/menu and also opens on the server's own "My progress" page). It closes again 20 seconds after your last talk packet.
 - **A compact card**, not a full-screen overlay: every job's level, rank stars and bonus, the job-group steps (Prestige 0.9.0), your stars, Battle Marks, your record and what the next rank needs, plus your chosen job's bonus ladder and capstone.
+- **Close it any way you like:** **Escape**, the small **x** button at the top-right of the card, or `/pui`.
 - **Banners** for a new rank, a finished run and a new group step.
 - **No interaction needed:** no clicking, no keys captured, no mouse blocking. It asks the Prestige mod the same way Mistglass does (`!prestige mg` / `mgfull`, answered with hidden `[MG:P]` lines) and keeps those lines out of your chat.
 

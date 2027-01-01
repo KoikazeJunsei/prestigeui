@@ -24,16 +24,38 @@ if imgui == nil then
     print('PrestigeUI needs the imgui library.')
     return
 end
+local ESC_KEY = rawget(_G, 'ImGuiKey_Escape') or 14
 
 local U = require('ui')
 
 local function clock() return os.clock() end
 
+local S
+
+local function close_page()
+    S.visible, S.manual, S.auto_until = false, false, nil
+end
+
+local function mouse_pos()
+    local ok, pos = pcall(imgui.GetMousePos)
+    if not ok then return nil, nil end
+    if type(pos) == 'table' then return pos[1] or pos.x, pos[2] or pos.y end
+    local ok2, x, y = pcall(imgui.GetMousePos)
+    if ok2 then return x, y end
+    return nil, nil
+end
+
+local function left_clicked()
+    if not imgui.IsMouseClicked then return false end
+    local ok, c = pcall(imgui.IsMouseClicked, 0)
+    return ok and c == true
+end
+
 -------------------------------------------------------------------------------
 -- State and the server's "[MG:P]" answers
 -------------------------------------------------------------------------------
 
-local S = { data = nil, jobs = {}, groups = {}, waiting = nil, visible = false, manual = false,
+S = { data = nil, jobs = {}, groups = {}, waiting = nil, visible = false, manual = false,
             auto_until = nil, want_open = false, asked_zone = nil, asked_at = -99, flash = nil,
             fresh = nil, zone = nil, zoned = 0, fonts_done = false }
 
@@ -437,12 +459,26 @@ function S.draw(dl, sw, sh)
     local h = header_h + grid_h + grp_extra + detail_h
     local x, y = (sw - w) / 2, math.max(sh * 0.06, (sh - h) / 2 - 10 * k)
 
+    -- close button (top-right) and Escape
+    local xr, xb, xs = x + w - 34 * k, y + 14 * k, 22 * k
+    local mx, my = mouse_pos()
+    local over_x = mx ~= nil and mx >= xr and mx <= xr + xs and my >= xb and my <= xb + xs
+    local hit_x = over_x and left_clicked()
+
     U.a = 1
     U.shadow(dl, x, y, w, h, k)
     U.frame(dl, 'glass/frame', x, y, w, h, 0.155, 0.16, 30 * k, 0.078, 0.96)
     local tw = math.max(220 * k, U.width('Prestige', 20 * k, true) + 90 * k)
     U.three(dl, 'glass/plaque', x + (w - tw) / 2, y - 28 * k, tw, 38 * k, 0.23, 0.85)
     U.text(dl, 'Prestige', x + w / 2, y - 20 * k, 20 * k, U.WHITE, 0.5, true)
+
+    dl:AddRectFilled({ xr, xb }, { xr + xs, xb + xs }, U.rgba(0.05, 0.12, 0.26, over_x and 0.95 or 0.75), 5 * k)
+    dl:AddRect({ xr, xb }, { xr + xs, xb + xs }, gold(over_x and 1 or 0.75), 5 * k)
+    U.text(dl, 'x', xr + xs / 2, xb + 2 * k, 15 * k, over_x and U.GOLD or U.WHITE, 0.5, true)
+    if hit_x then
+        close_page()
+        return
+    end
 
     -- stars and totals
     local hx, hy = x + 22 * k, y + 16 * k
@@ -564,6 +600,10 @@ ashita.events.register('d3d_present', 'prestigeui_present', function ()
         U.fonts()
     end
     pcall(S.tick)
+    if S.visible and imgui.IsKeyPressed then
+        local ok, pressed = pcall(imgui.IsKeyPressed, ESC_KEY, false)
+        if ok and pressed == true then close_page() end
+    end
     if S.visible and not S.manual and S.auto_until and clock() > S.auto_until then S.visible = false; S.auto_until = nil end
     local dl
     local ok, fg = pcall(function () return imgui.GetForegroundDrawList and imgui.GetForegroundDrawList() end)
@@ -591,7 +631,7 @@ ashita.events.register('command', 'prestigeui_command', function (e)
     if first ~= '/pui' and first ~= '/prestigeui' then return false end
     if second == '' then
         if S.visible and S.manual then
-            S.visible, S.manual, S.auto_until = false, false, nil
+            close_page()
         else
             S.show()
             S.manual = true
@@ -600,7 +640,7 @@ ashita.events.register('command', 'prestigeui_command', function (e)
         ask(true, true)
         print('PrestigeUI: asking the server again...')
     elseif second == 'close' then
-        S.visible, S.manual, S.auto_until = false, false, nil
+        close_page()
     else
         print('PrestigeUI: /pui (open or close) | /pui refresh | /pui close. It also opens when you talk to Emeritus.')
     end
